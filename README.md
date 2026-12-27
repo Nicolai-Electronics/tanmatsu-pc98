@@ -81,7 +81,7 @@ Limitations:
 ## What you need on the SD card
 
 The app uses the SD card in the Tanmatsu (FAT/FAT32, mounted at `/sd`). It uses two folders:
-- `/sd/nl.nicolaielectronics.pc98/`, the app folder. The launcher fills and updates it when it installs
+- `/sd/apps/nl.nicolaielectronics.pc98/`, the app folder. The launcher fills and updates it when it installs
   the app: `FONT.BMP` and the PC98TEST disk (`PC98TEST.HDM`, `PC98TEST.D88`). The app only reads from it.
 - `/sd/pc98/`, your own files. The app creates these folders on the first start:
 

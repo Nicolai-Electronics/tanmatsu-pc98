@@ -11,7 +11,7 @@ built-in 8x8 ANK font: Japanese text (kana, kanji) shows up blank or as garbage.
 |------|------|------------------|
 | `FONT.BMP` | 524,350 bytes | `/sd/pc98/FONT.BMP` (folder `pc98/` in the root of the SD card) |
 
-The launcher installs a copy in the app folder (`/sd/nl.nicolaielectronics.pc98/FONT.BMP`); the
+The launcher installs a copy in the app folder (`/sd/apps/nl.nicolaielectronics.pc98/FONT.BMP`); the
 emulator uses it when `/sd/pc98/` has no `FONT.BMP`. To use another one, copy it to `/sd/pc98/` and
 restart the emulator. The font is loaded only once, at start-up
 (`pccore_init()` → `font_load()`), so a PC-98 reset does not reload it.

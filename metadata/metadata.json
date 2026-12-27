@@ -1,6 +1,6 @@
 {
   "name": "PC-98 emulator",
-  "description": "PC-98 emulator with 286 and 386 support, based on Neko Project 21/W",
+  "description": "PC-98 emulator with 286 and 386 support based on Neko Project 21/W",
   "repository_url": "https://github.com/Nicolai-Electronics/tanmatsu-pc98",
   "categories": [
     "emulators"

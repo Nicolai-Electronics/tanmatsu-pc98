@@ -58,6 +58,21 @@ jobs:
             "$DIST/"
           find managed_components -mindepth 2 -maxdepth 2 -iname 'licen[cs]e*' -exec cp --parents {} "$DIST/" \;
           find "$DIST" -type f | sort
+      # Devices update the app when its version changes: a release tag vX.Y.Z sets the version to X.Y.Z
+      - name: Take the version in metadata.json from the release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          python3 -I - "$DIST/metadata.json" "${GITHUB_REF_NAME#v}" <<'EOF'
+          import json, sys
+          path, version = sys.argv[1], sys.argv[2]
+          with open(path) as f:
+              meta = json.load(f)
+          meta["version"] = version
+          with open(path, "w") as f:
+              json.dump(meta, f, indent=2)
+              f.write("\n")
+          print("version", version)
+          EOF
       - name: Check that every file named in metadata.json is in the package
         run: |
           python3 -I - "$DIST" <<'EOF'
