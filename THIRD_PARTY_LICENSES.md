@@ -35,8 +35,9 @@ port on purpose: the GPL'd MAME sound cores (`sound/mame`), the non-commercial f
 SoftFloat 2 FPU, the window accelerator drivers (`wab/`, except the one MIT header above), the
 network drivers (`network/`) and the Windows-only extensions (c86ctl, SCCI).
 
-Fonts generated with `tools/mkfont.py` are derived from the fonts named in
-`tools/README-fonts.md` and carry those fonts' licenses.
+Fonts generated with `tools/mkfont.py` are derived from the public-domain fonts in `tools/fonts/`
+(sources and license texts in `tools/fonts/README.md`) and carry those fonts' licenses. The fonts
+are not compiled into the firmware.
 
 The original Tanmatsu template app this project started from was released under CC0-1.0;
 none of its terms are needed for this project.

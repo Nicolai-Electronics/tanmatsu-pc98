@@ -72,33 +72,19 @@ The mapping copies the PC-98 ROM as np21w models it:
 
 ## Generating
 
-Python 3 standard library only. The inputs can be plain `.bdf` files or `.bdf.gz` files.
-Downloaded archives are untrusted data: extract each into its own empty folder, and run
-the tools with `python3 -I`.
+Python 3 standard library only. The source fonts are in `tools/fonts/` (see
+`tools/fonts/README.md`: sources, checksums, license texts), so nothing has to be downloaded:
 
 ```sh
-F=~/neko/downloads/fonts
-mkdir -p $F/shinonome/src $F/jisx0213/src $F/out
-curl -L -o $F/shinonome/xfonts-shinonome_0.9.11.orig.tar.gz \
-  http://deb.debian.org/debian/pool/main/x/xfonts-shinonome/xfonts-shinonome_0.9.11.orig.tar.gz
-curl -L -o $F/jisx0213/xfonts-jisx0213_0+20040511.orig.tar.gz \
-  http://deb.debian.org/debian/pool/main/x/xfonts-jisx0213/xfonts-jisx0213_0+20040511.orig.tar.gz
-tar xzf $F/shinonome/xfonts-shinonome_0.9.11.orig.tar.gz -C $F/shinonome/src
-tar xzf $F/jisx0213/xfonts-jisx0213_0+20040511.orig.tar.gz -C $F/jisx0213/src
-
-S=$F/shinonome/src/xfonts-shinonome-0.9.11/bdf
-J=$F/jisx0213/src/xfonts-jisx0213-0+20040511.orig
-python3 -I tools/mkfont.py --ank $S/shnm8x16r.bdf --kanji $S/shnmk16.bdf \
-    --extra-kanji $J/jiskan16-2004-1.bdf.gz --extra-kanji $J/jiskan16-2000-2.bdf.gz \
-    -o $F/out/FONT.BMP
-python3 -I tools/fontverify.py $F/out/FONT.BMP
+python3 -I tools/mkfont.py --ank tools/fonts/shinonome/shnm8x16r.bdf --kanji tools/fonts/shinonome/shnmk16.bdf \
+    --extra-kanji tools/fonts/jisx0213/jiskan16-2004-1.bdf.gz \
+    --extra-kanji tools/fonts/jisx0213/jiskan16-2000-2.bdf.gz \
+    -o FONT.BMP
+python3 -I tools/fontverify.py FONT.BMP
 ```
 
-SHA-256 of the archives used:
-- `b5527bbd77a4d8df66c938015c3c85f75da488cfd4d3d9366f6563b090b32895` for
-  `xfonts-shinonome_0.9.11.orig.tar.gz`
-- `da3efbf9b06cb4355b8e9b960b36e61d0e35e1a1f918f07489a1dcb937b18c56` for
-  `xfonts-jisx0213_0+20040511.orig.tar.gz`
+The inputs can be plain `.bdf` files or `.bdf.gz` files. The build workflow on GitHub runs the
+same commands.
 
 The `--extra-kanji` fonts are optional. Without them, NEC row 13 and the IBM extensions
 stay empty, except for the row-13 math symbols that also exist in JIS X 0208 row 2.
@@ -114,20 +100,20 @@ It exits with status 1 if the file is rejected or a requested character is blank
 ## Licenses
 
 - **Shinonome (東雲) fonts** 0.9.11, Yasuyuki Furukawa and the /efont/ project
-  (http://openlab.ring.gr.jp/efont/shinonome/): **public domain**. The `LICENSE` file says
+  (http://openlab.ring.gr.jp/efont/shinonome/): **public domain**. The `LICENSE` file
+  (`tools/fonts/shinonome/LICENSE`) says
   that all font data is provided as Public Domain. The authors declare that they will not
   exercise their rights (Japanese law does not allow giving up copyright). Free
   modification, conversion to other formats, embedding and redistribution are allowed.
   There is no warranty.
 - **jiskan16-2004-1 / jiskan16-2000-2**, Toshiyuki Imamura and HANATAKA Shinya
-  (http://www12.ocn.ne.jp/~imamura/jisx0213.html, based on the X11 public domain fonts
-  jiskan16/jisksp16): **public domain**. Anyone may use them without restriction, for
-  commercial or non-commercial use, without asking for permission.
+  (http://www12.ocn.ne.jp/~imamura/jisx0213.html, based on jiskan16 and the Tachibana
+  font k14): **public domain**. Anyone may use them without restriction, for commercial or
+  non-commercial use, without asking for permission (`tools/fonts/jisx0213/LICENSE`).
 - **np21w built-in glyph tables** (`components/np2/np21w/font/fontdata.res`) and the
   mapping rules ported from `fontmake.c`: BSD 3-clause, (c) NP2 developer team. See
   `components/np2/np21w/LICENSES/LICENSE.TXT`.
 
 The generated `FONT.BMP` can therefore be redistributed. Keep the np21w BSD notice with it
 if you distribute it outside this project, because it contains the np21w graphic glyphs.
-Source URLs, checksums and the original license texts are also recorded in
-`~/neko/downloads/fonts/*/SOURCE.txt`.
+Source URLs, checksums and the license texts of the source fonts are in `tools/fonts/`.

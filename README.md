@@ -310,7 +310,7 @@ All tools are Python 3 scripts in `tools/`:
 - **`pc98ctl.py raw "prof 5000 5000"`** samples the program counter of the emulator core for 5 s at 5 kHz into `/sd/pc98/prof.bin`. Download it with `get`, then `tools/prof.py prof.bin --top 30` prints the hottest functions. A third argument picks the core: `prof 5000 5000 0` samples CPU 0 (screen conversion, sound, menu).
 - **`pc98ctl.py raw "arec 8000"`** records 8 s of the audio output, as the codec gets it, into `/sd/pc98/arec.wav` (at most 30 s).
 - **`pc98ctl.py raw "dbg snddefer 0"`** renders all sound on CPU 1 again, as the original core does, from the next reset (`1` switches back). For comparing the two.
-- **`mkfont.py`** builds `FONT.BMP` from free BDF fonts; `fontverify.py` checks it. See `tools/README-fonts.md`.
+- **`mkfont.py`** builds `FONT.BMP` from the public-domain BDF fonts in `tools/fonts/`; `fontverify.py` checks it. See `tools/README-fonts.md`.
 - **`mktestdisk.py`** builds the PC98TEST floppy, checks disk images and makes FAT12 data disks (`data-disk`) to copy files into the emulated PC-98.
 - **`cc-check.py`** runs a quick syntax check of single source files using the compile database.
 - **`tools/hostsim/`** builds the 386 engine for the PC (`make -C tools/hostsim NP2=$PWD/components/np2 O=/tmp/hostsim`) and runs it without a display: `hostsim --hdd game.hdi --frames 6000 --multiple 16 --hash-every 1` prints a checksum of the machine state and of the screen for every frame. Every speed-up below was accepted only if these lines stayed the same as those of the unmodified core. `ref/` holds the lines of four Touhou 4 runs. Useful switches: `--no-draw`, `--keys <script>`, `--no-idiom`, `--no-idleskip`, `--no-fastdraw` (generic screen conversion), `--drawmix <K>` (change the screen conversion every K frames), `--fastfuzz` (random instruction tests of the fast interpreter against the original one). See `tools/hostsim/README.md`.
@@ -371,5 +371,5 @@ this project.
 FreeDOS(98) and ELKS (GPL) and ADV98 (MIT) are under their own licenses and are not part of this
 repository. The PC98TEST disk is built from `tools/testdisk/` and falls under this project's
 license. A `FONT.BMP` made with `tools/mkfont.py` carries the licenses of the fonts it was made from
-(public domain, see `tools/README-fonts.md`). It also carries the BSD license of the Neko Project
+(public domain, see `tools/README-fonts.md`; the fonts and their license texts are in `tools/fonts/`). It also carries the BSD license of the Neko Project
 glyph tables (`font/fontdata.res`) that it copies.

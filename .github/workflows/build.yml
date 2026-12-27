@@ -22,25 +22,11 @@ jobs:
       # Redistributable files for the SD card (see README.md and tools/README-fonts.md)
       - name: Build the PC98TEST floppy images
         run: python3 -I tools/mktestdisk.py build --out build/pc98test
-      - name: Download the public-domain fonts for FONT.BMP
+      - name: Build FONT.BMP from the public-domain fonts in tools/fonts
         run: |
-          mkdir -p build/fonts/shinonome build/fonts/jisx0213
-          curl -fsSL --retry 3 -o build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz \
-            https://deb.debian.org/debian/pool/main/x/xfonts-shinonome/xfonts-shinonome_0.9.11.orig.tar.gz
-          curl -fsSL --retry 3 -o build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz \
-            https://deb.debian.org/debian/pool/main/x/xfonts-jisx0213/xfonts-jisx0213_0+20040511.orig.tar.gz
-          sha256sum -c - <<'EOF'
-          b5527bbd77a4d8df66c938015c3c85f75da488cfd4d3d9366f6563b090b32895  build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz
-          da3efbf9b06cb4355b8e9b960b36e61d0e35e1a1f918f07489a1dcb937b18c56  build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz
-          EOF
-          tar xzf build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz -C build/fonts/shinonome
-          tar xzf build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz -C build/fonts/jisx0213
-      - name: Build FONT.BMP
-        run: |
-          S=build/fonts/shinonome/xfonts-shinonome-0.9.11/bdf
-          J=build/fonts/jisx0213/xfonts-jisx0213-0+20040511.orig
-          python3 -I tools/mkfont.py --ank $S/shnm8x16r.bdf --kanji $S/shnmk16.bdf \
-            --extra-kanji $J/jiskan16-2004-1.bdf.gz --extra-kanji $J/jiskan16-2000-2.bdf.gz \
+          mkdir -p build/fonts
+          python3 -I tools/mkfont.py --ank tools/fonts/shinonome/shnm8x16r.bdf --kanji tools/fonts/shinonome/shnmk16.bdf \
+            --extra-kanji tools/fonts/jisx0213/jiskan16-2004-1.bdf.gz --extra-kanji tools/fonts/jisx0213/jiskan16-2000-2.bdf.gz \
             -o build/fonts/FONT.BMP
           python3 -I tools/fontverify.py build/fonts/FONT.BMP
 
@@ -53,6 +39,7 @@ jobs:
           cp build/${{ matrix.device }}/application.bin "$DIST/"
           cp build/fonts/FONT.BMP build/pc98test/PC98TEST.HDM build/pc98test/PC98TEST.D88 "$DIST/"
           cp -r --parents README.md LICENSE THIRD_PARTY_LICENSES.md LICENSES tools/README-fonts.md \
+            tools/fonts/README.md tools/fonts/shinonome/LICENSE tools/fonts/shinonome/AUTHORS tools/fonts/jisx0213/LICENSE \
             components/np2/np21w/LICENSES \
             components/np2/np21w/i386c/ia32/instructions/fpu/softfloat3/COPYING.txt \
             "$DIST/"
