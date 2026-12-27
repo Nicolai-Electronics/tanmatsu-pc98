@@ -31,19 +31,51 @@ jobs:
           python3 -I tools/fontverify.py build/fonts/FONT.BMP
 
       # Package, one flat folder: metadata/ (metadata.json, icons), the app, the assets that the launcher
-      # installs into the app folder (see metadata/metadata.json) and the licenses
+      # installs into the app folder (see metadata/metadata.json), the app's LICENSE (license_file in
+      # metadata.json), and all third-party licenses in LICENSES/ with an index
       - name: Collect the files to distribute
         run: |
-          mkdir -p "$DIST"
+          mkdir -p "$DIST/LICENSES"
           cp metadata/* "$DIST/"
           cp build/${{ matrix.device }}/application.bin "$DIST/"
           cp build/fonts/FONT.BMP build/pc98test/PC98TEST.HDM build/pc98test/PC98TEST.D88 "$DIST/"
-          cp -r --parents README.md LICENSE THIRD_PARTY_LICENSES.md LICENSES tools/README-fonts.md \
-            tools/fonts/README.md tools/fonts/shinonome/LICENSE tools/fonts/shinonome/AUTHORS tools/fonts/jisx0213/LICENSE \
-            components/np2/np21w/LICENSES \
-            components/np2/np21w/i386c/ia32/instructions/fpu/softfloat3/COPYING.txt \
-            "$DIST/"
-          find managed_components -mindepth 2 -maxdepth 2 -iname 'licen[cs]e*' -exec cp --parents {} "$DIST/" \;
+          cp README.md LICENSE "$DIST/"
+
+          INDEX="$DIST/LICENSES/README.md"
+          cat > "$INDEX" <<EOF
+          # Third-party licenses
+
+          Licenses of the components in application.bin and of the fonts in FONT.BMP. The app itself is
+          under the BSD 3-Clause License (../LICENSE). More about each component:
+          $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/THIRD_PARTY_LICENSES.md
+
+          | File | Applies to |
+          |---|---|
+          EOF
+          lic() { cp "$1" "$DIST/LICENSES/$2"; echo "| \`$2\` | $3 |" >> "$INDEX"; }
+          N=components/np2/np21w/LICENSES
+          lic $N/LICENSE.TXT np21w.txt "Neko Project 21/W (BSD 3-Clause): all code that no other file names"
+          lic "$N/全体説明.txt" np21w-overview-ja.txt "Neko Project 21/W: overview of its licenses (Japanese)"
+          lic $N/LICENSE-IA32.TXT np21w-ia32.txt "IA-32 CPU core of the 386 engine: overview of its licenses"
+          lic $N/LICENSE-I386C.TXT np21w-i386c.txt "IA-32 CPU core (BSD 2-Clause)"
+          lic $N/LICENSE-I386C-FPU.TXT np21w-i386c-fpu.txt "IA-32 CPU core: FPU"
+          lic $N/LICENSE-I386C-SIMD.TXT np21w-i386c-simd.txt "IA-32 CPU core: MMX and SSE"
+          lic $N/LICENSE-LIO.TXT np21w-lio.txt "LIO GCIRCLE outline computation (MIT)"
+          lic $N/LICENSE-ZLIB.TXT np21w-zlib.txt "zlib (zlib license)"
+          lic $N/mamebsd/LICENSE-MAME-BSD.TXT np21w-ymfm.txt "ymfm FM synthesis (BSD 3-Clause)"
+          lic components/np2/np21w/i386c/ia32/instructions/fpu/softfloat3/COPYING.txt softfloat-3e.txt \
+            "Berkeley SoftFloat 3e, the x87 FPU of the 386 engine (BSD 3-Clause)"
+          lic LICENSES/OFL-1.1-Saira.txt OFL-1.1-Saira.txt "Saira fonts of the menu (SIL Open Font License 1.1)"
+          NE=$(cd managed_components && ls -d nicolaielectronics__* | grep -vx nicolaielectronics__bmi270 | paste -sd ' ')
+          lic LICENSES/MIT-Nicolai-Electronics.txt MIT-Nicolai-Electronics.txt "ESP-IDF components ${NE// /, } (MIT)"
+          lic tools/fonts/shinonome/LICENSE shinonome.txt "Shinonome fonts in FONT.BMP (public domain)"
+          lic tools/fonts/shinonome/AUTHORS shinonome-authors.txt "Shinonome fonts: the authors that shinonome.txt names"
+          lic tools/fonts/jisx0213/LICENSE jiskan16.txt "jiskan16 fonts in FONT.BMP (public domain)"
+          for f in managed_components/*/[Ll][Ii][Cc][Ee][Nn][CcSs][Ee]*; do
+            c=${f#managed_components/}; c=${c%%/*}
+            case $c in nicolaielectronics__bmi270) ;; nicolaielectronics__*) continue ;; esac
+            lic "$f" "$c.txt" "ESP-IDF component $c"
+          done
           find "$DIST" -type f | sort
       # Devices update the app when its version changes: a release tag vX.Y.Z sets the version to X.Y.Z
       - name: Take the version in metadata.json from the release tag

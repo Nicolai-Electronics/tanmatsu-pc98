@@ -1,6 +1,6 @@
 BSD 3-Clause License
 
-Copyright (c) 2026, Tanmatsu PC-98 contributors
+Copyright (c) 2027, Nicolai Electronics
 Copyright (c) 1999-2025, NP2 developer team (Neko Project II / Neko Project 21/W)
 All rights reserved.
 
@@ -31,7 +31,9 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 -------------------------------------------------------------------------------
 This license covers the application code in main/, components/np2/port/,
-components/np2/include/ and tools/, and the Neko Project 21/W core in
+components/np2/include/ and tools/ (the porting work, (c) 2027 Nicolai
+Electronics; not the public-domain fonts in tools/fonts/, see
+tools/fonts/README.md), and the Neko Project 21/W core in
 components/np2/np21w/ except for the parts listed in THIRD_PARTY_LICENSES.md,
 which keep their own (permissive) licenses. Libraries pulled in at build time
 (ESP-IDF, badge-bsp, pax-gfx, ...) are licensed under their own terms, also

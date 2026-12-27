@@ -342,7 +342,8 @@ All tools are Python 3 scripts in `tools/`:
 ## License
 
 This project is released under the **BSD 3-Clause License** (`LICENSE`), the license of the Neko
-Project II / Neko Project 21/W emulator core it is built on.
+Project II / Neko Project 21/W emulator core it is built on. The porting work (`main/`,
+`components/np2/port/`, `components/np2/include/`, `tools/`) is © 2027 Nicolai Electronics.
 
 The firmware also contains the following components, all under permissive licenses:
 - the IA-32 CPU core of Neko Project 21/W (BSD 2-Clause: NONAKA Kimihiro, SimK, Gocaine Project)
