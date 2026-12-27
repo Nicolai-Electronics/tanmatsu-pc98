@@ -93,6 +93,10 @@ short file_dirdelete(const char *path);
 
 /* カレントファイル操作 */
 void file_setcd(const char *exepath);
+/* Tanmatsu port: second, read-only folder for the functions below. A file that is not in the current
+ * folder is looked up there (file_getcd, file_open_c, file_open_rb_c, file_attr_c); new files are
+ * always made in the current folder. */
+void file_setappcd(const char *dirpath);
 char *file_getcd(const char *path);
 FILEH file_open_c(const char *path);
 FILEH file_open_rb_c(const char *path);

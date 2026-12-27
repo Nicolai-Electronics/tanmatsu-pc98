@@ -25,7 +25,11 @@ extern "C" {
  * File system layout (SD card mounted at /sd)
  * --------------------------------------------------------------------------------------------- */
 #define NP2_SD_ROOT    "/sd"
-#define NP2_DATA_DIR   "/sd/pc98"         /* BIOS/FONT ROMs, config file, save states */
+/* The app's own folder, filled and updated by the launcher from the assets in metadata/metadata.json
+ * (FONT.BMP, the PC98TEST disk). Read only: a ROM, font or sample file that is not in NP2_DATA_DIR is
+ * looked for here. */
+#define NP2_APP_DIR    "/sd/apps/nl.nicolaielectronics.pc98"
+#define NP2_DATA_DIR   "/sd/pc98"         /* user data: BIOS/FONT ROMs, config file, save states */
 #define NP2_FDD_DIR    "/sd/pc98/fdd"     /* default folder for floppy images */
 #define NP2_HDD_DIR    "/sd/pc98/hdd"     /* default folder for hard disk images */
 #define NP2_CD_DIR     "/sd/pc98/cd"      /* default folder for CD-ROM images (386 engine) */

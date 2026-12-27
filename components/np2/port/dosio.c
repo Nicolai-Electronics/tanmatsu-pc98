@@ -20,6 +20,8 @@
 
 static	char	curpath[MAX_PATH] = "./";
 static	char	*curfilep = curpath + 2;
+static	char	apppath[MAX_PATH] = "";		/* read-only fallback folder (file_setappcd), "" = none */
+static	char	*appfilep = apppath;
 
 /* ファイル操作 */
 FILEH file_open(const char *path) {
@@ -428,22 +430,40 @@ void file_setcd(const char *exepath) {
 	*curfilep = '\0';
 }
 
-char *file_getcd(const char *path) {
+void file_setappcd(const char *dirpath) {
+
+	file_cpyname(apppath, dirpath, sizeof(apppath));
+	appfilep = file_getname(apppath);
+	*appfilep = '\0';
+}
+
+/* The path of a file to read: in the current folder, or in the app folder if it is only there. */
+static char *getcd_read(const char *path) {
 
 	file_cpyname(curfilep, path, NELEMENTS(curpath) - (UINT)(curfilep - curpath));
+	if (path[0] && apppath[0] && file_attr(curpath) == -1) {
+		file_cpyname(appfilep, path, NELEMENTS(apppath) - (UINT)(appfilep - apppath));
+		if (file_attr(apppath) != -1) {
+			return(apppath);
+		}
+	}
 	return(curpath);
+}
+
+char *file_getcd(const char *path) {
+
+	return(getcd_read(path));
 }
 
 FILEH file_open_c(const char *path) {
 
-	file_cpyname(curfilep, path, NELEMENTS(curpath) - (UINT)(curfilep - curpath));
-	return(file_open(curpath));
+	char *p = getcd_read(path);
+	return((p == apppath) ? file_open_rb(p) : file_open(p));
 }
 
 FILEH file_open_rb_c(const char *path) {
 
-	file_cpyname(curfilep, path, NELEMENTS(curpath) - (UINT)(curfilep - curpath));
-	return(file_open_rb(curpath));
+	return(file_open_rb(getcd_read(path)));
 }
 
 FILEH file_create_c(const char *path) {
@@ -460,8 +480,7 @@ short file_delete_c(const char *path) {
 
 short file_attr_c(const char *path) {
 
-	file_cpyname(curfilep, path, NELEMENTS(curpath) - (UINT)(curfilep - curpath));
-	return(file_attr(curpath));
+	return(file_attr(getcd_read(path)));
 }
 
 #if defined(WIN32)

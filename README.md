@@ -80,8 +80,10 @@ Limitations:
 
 ## What you need on the SD card
 
-The app uses the SD card in the Tanmatsu (FAT/FAT32, mounted at `/sd`). It creates these folders
-on the first start:
+The app uses the SD card in the Tanmatsu (FAT/FAT32, mounted at `/sd`). It uses two folders:
+- `/sd/apps/nl.nicolaielectronics.pc98/`, the app folder. The launcher fills and updates it when it installs
+  the app: `FONT.BMP` and the PC98TEST disk (`PC98TEST.HDM`, `PC98TEST.D88`). The app only reads from it.
+- `/sd/pc98/`, your own files. The app creates these folders on the first start:
 
 ```
 /sd/pc98/                 settings (np2.cfg), optional ROM/font/sample files (below)
@@ -100,11 +102,12 @@ Each engine has its own save states: a state saved by one engine cannot be loade
 - **Hard disk images:** HDI (Anex86), THD (T98), NHD (T98-Next), SLH (SL9821) and VHD (Virtual PC, fixed or dynamic; not differencing). The 286 engine attaches them as SASI drives, the 386 engine as IDE drives (primary master and slave). Images with 256-byte sectors (as made by the 286 engine's 20/40 MB SASI HDI choices) and with 512-byte sectors work with both engines.
 - **CD-ROM images** (386 engine): ISO (`.iso`, `.img`), CUE/BIN (`.cue`, with its `.bin` file in the same folder), CloneCD (`.ccd`), `.cdm`, Alcohol (`.mds`) and Nero (`.nrg`). The CD-ROM drive is the IDE secondary master. DOS needs a CD-ROM driver for it: `NECCDD.SYS` (from a PC-9821 DOS or Windows installation) with `MSCDEX`.
 
-**Files in `/sd/pc98/`** (all optional):
+**Files in `/sd/pc98/`** (all optional). A file that is not in `/sd/pc98/` is looked for in the app
+folder, so your own copy of a file is used before the app's:
 
 | File | What it is | Without it |
 |---|---|---|
-| `FONT.BMP` | 8x16 ANK and 16x16 kanji font. Build a free one with `tools/mkfont.py` from public-domain fonts (see `tools/README-fonts.md`) | Kanji and other full-width characters are blank. ASCII and half-width kana show in the built-in 8x8 font, stretched to 16 lines |
+| `FONT.BMP` | 8x16 ANK and 16x16 kanji font. The app folder has one, built with `tools/mkfont.py` from public-domain fonts (see `tools/README-fonts.md`) | Kanji and other full-width characters are blank. ASCII and half-width kana show in the built-in 8x8 font, stretched to 16 lines |
 | `FONT.ROM` | A dump of a real PC-98 font ROM (Virtual98 format), used for whatever `FONT.BMP` does not provide | — |
 | `BIOS.ROM` | A dump of a real PC-98 BIOS (96 KB, E8000h-FFFFFh) | The built-in compatible BIOS of Neko Project is used. It boots DOS and most software. With the 386 engine the built-in BIOS also serves the IDE disks, so no IDE BIOS ROM is needed |
 | `SOUND86.ROM` (-86, 26K + 86, 86 + Chibi-oto), `SOUND26.ROM` (-26K), `SOUND14.ROM` (-14), `SOUNDSPB.ROM` (Speak/Spark board), or `SOUND.ROM` as the fallback | Sound board BIOS dumps (16 KB) | Only an empty stub: programs that call the sound BIOS (INT D2h) get no sound. Programs that drive the sound chips directly, which is most games, are not affected. The PC-9801-118 and AMD-98 never load a sound BIOS |
@@ -120,15 +123,17 @@ These were used for the tests above and can be downloaded freely:
 - **FreeDOS(98)** ([project page](http://bauxite.sakura.ne.jp/software/dos/freedos.htm); the tested image is `fd98_2hd.img` from `fd98_2hd144_20220123.zip` in the [lpproj/fdkernel releases](https://github.com/lpproj/fdkernel/releases), GPL). A bootable 2HD DOS for the PC-98, with `BTNPART` (partitions a hard disk), `SYS`, `FORMAT` and `EDLIN`.
 - **ELKS** for PC-98 ([ELKS project](https://github.com/ghaerr/elks), GPL). A small Unix-like OS; use `fd1232-pc98.img` from the [releases](https://github.com/ghaerr/elks/releases) for 1.25 MB 2HD.
 - **ADV98** (`ADV98.zip` from the [yarufu/pc98 releases](https://github.com/yarufu/pc98/releases), documentation on [pokug.net](https://pokug.net), MIT). A sample adventure game engine with 16-colour graphics. Copy it to a DOS hard disk and run `ADV98.EXE`.
-- **PC98TEST**, built by `tools/mktestdisk.py build` from `tools/testdisk/*.asm` (needs `yasm`). A bootable test floppy that shows the text attributes, half-width kana, colour bars and moving graphics, and has keys for beep, FM, SSG and a CPU benchmark.
+- **PC98TEST**, built by `tools/mktestdisk.py build` from `tools/testdisk/*.asm` (needs `yasm`); it is in the app folder. A bootable test floppy that shows the text attributes, half-width kana, colour bars and moving graphics, and has keys for beep, FM, SSG and a CPU benchmark.
 
 ## Quick start
 
-1. Install the app (see *Building*) and insert an SD card.
-2. Copy at least one bootable disk image to `/sd/pc98/fdd/` and, for Japanese text, `FONT.BMP`
-   to `/sd/pc98/`.
+1. Insert an SD card and install the app with the launcher. The launcher also puts `FONT.BMP` and the
+   PC98TEST disk in the app folder. (An app installed with `make install`, see *Building*, comes
+   without them: copy `FONT.BMP` to `/sd/pc98/` for Japanese text.)
+2. Copy bootable disk images to `/sd/pc98/fdd/`.
 3. Start the app. On the first start no disk is configured, so the menu opens with
-   *Floppy drive 1* selected. Press **Enter** and pick the image in the file browser.
+   *Floppy drive 1* selected. Press **Enter** and pick the image in the file browser. While no disk
+   is inserted and `/sd/pc98/fdd/` is empty, the browser opens the app folder with the PC98TEST disk.
 4. Choose *Resume*, or press **Esc** or tap **Meta**. The PC-98 boots from the floppy.
 
 To use the 386 engine (PC-9821), open *Settings* → *Machine*, set *CPU engine* to *IA-32 (PC-9821)*,
