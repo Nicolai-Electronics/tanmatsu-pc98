@@ -11,13 +11,16 @@ built-in 8x8 ANK font: Japanese text (kana, kanji) shows up blank or as garbage.
 |------|------|------------------|
 | `FONT.BMP` | 524,350 bytes | `/sd/pc98/FONT.BMP` (folder `pc98/` in the root of the SD card) |
 
-Copy the file there and restart the emulator. The font is loaded only once, at start-up
+The launcher installs a copy in the app folder (`/sd/nl.nicolaielectronics.pc98/FONT.BMP`); the
+emulator uses it when `/sd/pc98/` has no `FONT.BMP`. To use another one, copy it to `/sd/pc98/` and
+restart the emulator. The font is loaded only once, at start-up
 (`pccore_init()` → `font_load()`), so a PC-98 reset does not reload it.
 
 ## How np21w finds fonts
 
 `font_load()` (components/np2/np21w/font/font.c) looks in the data folder (`/sd/pc98/`,
-set with `file_setcd()` in emu.c). Each step only loads the parts that are still missing:
+set with `file_setcd()` in emu.c), and for a file that is not there in the app folder
+(`file_setappcd()`). Each step only loads the parts that are still missing:
 
 1. the file in `np2cfg.fontfile` (empty in this port),
 2. `FONT.BMP`: 8x16 ANK and 16x16 kanji (np2's own format, written by this tool),
@@ -27,7 +30,8 @@ set with `file_setcd()` in emu.c). Each step only loads the parts that are still
 
 The 8x8 ANK font is never part of `FONT.BMP`; np21w then keeps its built-in 8x8 font
 (all 256 codes). If you also have a real `FONT.ROM`, `FONT.BMP` takes priority for the
-16-dot glyphs. Delete `FONT.BMP` to use the ROM dump for all glyphs.
+16-dot glyphs. To use the ROM dump for all glyphs, delete `/sd/pc98/FONT.BMP` and put an empty
+file named `FONT.BMP` there: it hides the copy in the app folder and loads nothing.
 
 ## FONT.BMP format
 

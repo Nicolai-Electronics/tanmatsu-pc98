@@ -10,22 +10,71 @@ jobs:
           [
             "tanmatsu"
           ]
+    env:
+      DIST: dist/${{ matrix.device }}
     steps:
-      - run: sudo apt-get install git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
+      - run: sudo apt-get install git wget flex bison gperf python3 python3-pip python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0 yasm
       - name: Check out repository
         uses: actions/checkout@v4
       - run: make prepare
       - run: make build DEVICE=${{ matrix.device }} FAT=1
-      - run: mv build/${{ matrix.device }}/bootloader/*.bin build/${{ matrix.device }}/
-      - run: mv build/${{ matrix.device }}/bootloader/*.elf build/${{ matrix.device }}/
-      - run: mv build/${{ matrix.device }}/partition_table/*.bin build/${{ matrix.device }}/
+
+      # Redistributable files for the SD card (see README.md and tools/README-fonts.md)
+      - name: Build the PC98TEST floppy images
+        run: python3 -I tools/mktestdisk.py build --out build/pc98test
+      - name: Download the public-domain fonts for FONT.BMP
+        run: |
+          mkdir -p build/fonts/shinonome build/fonts/jisx0213
+          curl -fsSL --retry 3 -o build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz \
+            https://deb.debian.org/debian/pool/main/x/xfonts-shinonome/xfonts-shinonome_0.9.11.orig.tar.gz
+          curl -fsSL --retry 3 -o build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz \
+            https://deb.debian.org/debian/pool/main/x/xfonts-jisx0213/xfonts-jisx0213_0+20040511.orig.tar.gz
+          sha256sum -c - <<'EOF'
+          b5527bbd77a4d8df66c938015c3c85f75da488cfd4d3d9366f6563b090b32895  build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz
+          da3efbf9b06cb4355b8e9b960b36e61d0e35e1a1f918f07489a1dcb937b18c56  build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz
+          EOF
+          tar xzf build/fonts/xfonts-shinonome_0.9.11.orig.tar.gz -C build/fonts/shinonome
+          tar xzf build/fonts/xfonts-jisx0213_0+20040511.orig.tar.gz -C build/fonts/jisx0213
+      - name: Build FONT.BMP
+        run: |
+          S=build/fonts/shinonome/xfonts-shinonome-0.9.11/bdf
+          J=build/fonts/jisx0213/xfonts-jisx0213-0+20040511.orig
+          python3 -I tools/mkfont.py --ank $S/shnm8x16r.bdf --kanji $S/shnmk16.bdf \
+            --extra-kanji $J/jiskan16-2004-1.bdf.gz --extra-kanji $J/jiskan16-2000-2.bdf.gz \
+            -o build/fonts/FONT.BMP
+          python3 -I tools/fontverify.py build/fonts/FONT.BMP
+
+      # Package, one flat folder: metadata/ (metadata.json, icons), the app, the assets that the launcher
+      # installs into the app folder (see metadata/metadata.json) and the licenses
+      - name: Collect the files to distribute
+        run: |
+          mkdir -p "$DIST"
+          cp metadata/* "$DIST/"
+          cp build/${{ matrix.device }}/application.bin "$DIST/"
+          cp build/fonts/FONT.BMP build/pc98test/PC98TEST.HDM build/pc98test/PC98TEST.D88 "$DIST/"
+          cp -r --parents README.md LICENSE THIRD_PARTY_LICENSES.md LICENSES tools/README-fonts.md \
+            components/np2/np21w/LICENSES \
+            components/np2/np21w/i386c/ia32/instructions/fpu/softfloat3/COPYING.txt \
+            "$DIST/"
+          find managed_components -mindepth 2 -maxdepth 2 -iname 'licen[cs]e*' -exec cp --parents {} "$DIST/" \;
+          find "$DIST" -type f | sort
+      - name: Check that every file named in metadata.json is in the package
+        run: |
+          python3 -I - "$DIST" <<'EOF'
+          import json, os, sys
+          dist = sys.argv[1]
+          meta = json.load(open(os.path.join(dist, "metadata.json")))
+          names = list(meta["icon"].values()) + [meta["license_file"]]
+          for app in meta["application"]:
+              names.append(app["executable"])
+              names += [a["source_file"] for a in app["assets"]]
+          missing = [n for n in names if not os.path.isfile(os.path.join(dist, n))]
+          print("\n".join("missing: " + n for n in missing) or "all %d files present" % len(names))
+          sys.exit(1 if missing else 0)
+          EOF
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.device }}
-          path: |
-            build/${{ matrix.device }}/*.bin
-            build/${{ matrix.device }}/${{ matrix.device }}-launcher.elf
-            build/${{ matrix.device }}/bootloader.bin
-            build/${{ matrix.device }}/bootloader.elf
-            build/${{ matrix.device }}/partition-table.bin
+          path: ${{ env.DIST }}/
+          if-no-files-found: error

@@ -399,6 +399,7 @@ esp_err_t emu_init(void) {
     if (s_initialized) return ESP_OK;
     make_dirs();
     file_setcd(NP2_DATA_DIR "/");
+    file_setappcd(NP2_APP_DIR "/");
 
     s_parked_sem = xSemaphoreCreateBinary();
     if (!s_parked_sem) return ESP_ERR_NO_MEM;

@@ -6,6 +6,7 @@
  * The widget toolkit is in gui_ui.c, the file browser in gui_browser.c, the settings in gui_settings.c.
  */
 #include "gui.h"
+#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,6 +84,19 @@ static bool ensure_dir(const char* dir) {
     return mkdir(dir, 0777) == 0;
 }
 
+/* True if dir holds no files or folders, or cannot be read. */
+static bool dir_is_empty(const char* dir) {
+    DIR* d = opendir(dir);
+    if (!d) return true;
+    bool           empty = true;
+    struct dirent* e;
+    while (empty && (e = readdir(d)) != NULL) {
+        empty = strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0;
+    }
+    closedir(d);
+    return empty;
+}
+
 /* Folder in which the file browser starts: the folder of `current` (if set and still present), else
  * default_dir. *select receives the file name to preselect (or NULL). */
 static void browse_start(const char* current, const char* default_dir, char* dir, size_t len, const char** select) {
@@ -130,6 +144,10 @@ static bool fdd_choose(int drive) {
     const char* current = emu_fdd_path(drive)[0] ? emu_fdd_path(drive) : emu_fdd_path(drive ^ 1);
     snprintf(section, sizeof(section), "Floppy drive %d", drive + 1);
     browse_start(current, NP2_FDD_DIR, start, sizeof(start), &select);
+    /* No disk inserted and no images of the user's own yet: start with the disks that came with the app. */
+    if (!current[0] && dir_is_empty(NP2_FDD_DIR) && !dir_is_empty(NP2_APP_DIR)) {
+        snprintf(start, sizeof(start), "%s", NP2_APP_DIR);
+    }
     if (!gui_browse_file(section, start, select, k_fdd_exts, path, sizeof(path))) return false;
     if (strcmp(path, emu_fdd_path(drive ^ 1)) == 0) {
         char msg[64];
@@ -599,7 +617,9 @@ static void help_screen(void) {
         "Backspace       Parent folder (file browser)\n"
         "\n"
         "# Files on the SD card\n"
-        NP2_DATA_DIR "              np2.cfg, BIOS/FONT ROMs\n"
+        NP2_APP_DIR "\n"
+        "                      Installed with the app: FONT.BMP, PC98TEST disk\n"
+        NP2_DATA_DIR "              np2.cfg, BIOS/FONT ROMs (used before the app's own)\n"
         NP2_FDD_DIR "          Floppy disk images\n"
         NP2_HDD_DIR "          Hard disk images\n"
         NP2_CD_DIR "           CD-ROM images (386 engine)\n"

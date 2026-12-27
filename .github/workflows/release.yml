@@ -10,6 +10,7 @@ on:
 
 jobs:
   on-success:
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -21,12 +22,15 @@ jobs:
         with:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
+          path: artifacts
+      # One zip per device: metadata.json, the icons, application.bin, the assets and the licenses
       - name: Zip all artifacts
+        working-directory: artifacts
         run: for i in *; do [ -d "$i" ] && zip -r "$i.zip" "$i"; done
       - name: Display artifact files
-        run: ls
+        run: ls -R artifacts
       - name: Add artifacts to release
         run: |
-          gh release upload ${{ github.event.workflow_run.head_branch }} tanmatsu.zip
+          gh release upload ${{ github.event.workflow_run.head_branch }} artifacts/*.zip
         env:
           GH_TOKEN: ${{ github.token }}
