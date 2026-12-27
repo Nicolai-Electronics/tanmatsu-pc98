@@ -1,0 +1,110 @@
+# th04_stage1.keys - hostsim key script: boot "Touhou 4: Lotus Land Story" (English patched HDI) and
+# play the first minute of stage 1.
+#
+# Format: <frame> down|up <hex PC-98 key code>      or      <frame> tap <hex code> [<frames held>]
+# A key event of frame n is delivered when n frames have been emulated, before the next frame runs.
+# Key codes: 1C Return, 29 Z (shoot), 2A X (bomb), 3A up, 3B left, 3C right, 3D down.
+#
+# Machine: the device defaults (i486DX, 2.4576 MHz x3, 640 KB + 7 MB, PC-9801-86, no ROM files).
+# The frame numbers below belong to that configuration; with another clock multiplier the game reaches
+# its menus at other frames.
+#
+#   frame    0  power on; memory check, MS-DOS 6.20 boots from the HDI, HIMEM.SYS + EMM386.EXE (V86 mode
+#               from frame ~1050), AUTOEXEC.BAT starts the game
+#   frame ~1500..3200  ZUN Soft logo animation
+#   frame ~3650  title picture fades in
+#   frame 3869  title menu is on screen, "Start" selected (it times out into the demo after a few seconds)
+#   frame ~4200  character select
+#   frame ~4400  shot type select
+#   frame ~4640  stage 1 loading picture with the score panel
+#   frame 5324  stage 1 runs: first display page flip of the game loop (play field fades in)
+#   frame ~5540..5700  "STAGE 1 / Phantom Land" title
+#   frame ~5780  first enemies
+
+3920 tap 1C 6      # title menu: Return on "Start" (Z does nothing here)
+4300 tap 1C 6      # character select: Return = Reimu
+4500 tap 1C 6      # shot type select: Return = type A; stage 1 loads
+
+5340 down 29       # hold Z: shoot
+
+# move a little: left 40 frames, wait 40, right 80, wait 40, left 40, wait 40 (period 280 frames)
+5400 down 3B
+5440 up 3B
+5480 down 3C
+5560 up 3C
+5600 down 3B
+5640 up 3B
+5680 down 3B
+5720 up 3B
+5760 down 3C
+5840 up 3C
+5880 down 3B
+5920 up 3B
+5960 down 3B
+6000 up 3B
+6040 down 3C
+6120 up 3C
+6160 down 3B
+6200 up 3B
+6240 down 3B
+6280 up 3B
+6320 down 3C
+6400 up 3C
+6440 down 3B
+6480 up 3B
+6520 down 3B
+6560 up 3B
+6600 down 3C
+6680 up 3C
+6720 down 3B
+6760 up 3B
+6800 down 3B
+6840 up 3B
+6880 down 3C
+6960 up 3C
+7000 down 3B
+7040 up 3B
+7080 down 3B
+7120 up 3B
+7160 down 3C
+7240 up 3C
+7280 down 3B
+7320 up 3B
+7360 down 3B
+7400 up 3B
+7440 down 3C
+7520 up 3C
+7560 down 3B
+7600 up 3B
+7640 down 3B
+7680 up 3B
+7720 down 3C
+7800 up 3C
+7840 down 3B
+7880 up 3B
+7920 down 3B
+7960 up 3B
+8000 down 3C
+8080 up 3C
+8120 down 3B
+8160 up 3B
+8200 down 3B
+8240 up 3B
+8280 down 3C
+8360 up 3C
+8400 down 3B
+8440 up 3B
+8480 down 3B
+8520 up 3B
+8560 down 3C
+8640 up 3C
+8680 down 3B
+8720 up 3B
+8760 down 3B
+8800 up 3B
+8840 down 3C
+8920 up 3C
+8960 down 3B
+9000 up 3B
+
+9040 up 29         # release Z
